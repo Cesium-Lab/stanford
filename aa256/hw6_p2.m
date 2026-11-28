@@ -39,7 +39,7 @@ T = @(x) [
 d_out = D_outer - 2 * (num_layers - (1:num_layers)) * material.h;
 d_in = d_out - 2 * material.h;
 
-[~,~,~,alpha,~,~,Qbar] = laminate(Q, T, angles, material.h);
+[A,~,~,alpha,~,~,Qbar] = laminate(Q, T, angles, material.h);
 Q11 = squeeze(Qbar(1,1,:))';
 Q66 = squeeze(Qbar(3,3,:))';
 
@@ -59,7 +59,7 @@ fprintf('GJ = %.4e lbf*in^2\n', 1e3 * GJ);
 fprintf('\n==================== Part c ====================\n');
 R = (D_outer - thickness) / 2;  % mean radius
 
-P = 0:0.1:10000;   % psi
+P = 0:0.1:10000;   % psi (NOT KSI)
 
 N = [P*R/2; P*R; zeros(size(P))] / 1e3;   % kip/in
 eps = alpha * N;
@@ -97,8 +97,8 @@ p_fail_ys = inf(1, num_layers);
 for k = 1:num_layers
     s = Q_YamSun / T(deg2rad(angles(k)))' * eps_YamSun;
     X = material.Xt*(s(1,:) >= 0) + material.Xc*(s(1,:) < 0);
-    FI = (s(1,:)./X).^2 + (s(3,:)/material.S).^2;
-    i_fail = find(FI >= 1, 1);
+    index = (s(1,:)./X).^2 + (s(3,:)/material.S).^2;
+    i_fail = find(index >= 1, 1);
     if ~isempty(i_fail)
         p_fail_ys(k) = P(i_fail);
     end
@@ -110,24 +110,19 @@ fprintf('Pf = %.1f psi\n', Pf);
 fprintf('\n==================== Part e ====================\n');
 d_hole = 2;         % in
 d0 = 0.04;          % in, point-stress characteristic distance
-
-% Hoop stress drives failure, so load direction is y (hoop) and the critical
-% point is d0 from the hole edge along the vessel axis. Axial load is ignored,
-% which is conservative.
-Ex = 1/(thickness*alpha(1,1));
-Ey = 1/(thickness*alpha(2,2));
-Gxy = 1/(thickness*alpha(3,3));
-nu_yx = -alpha(1,2)/alpha(2,2);
-
-% Orthotropic stress concentration factor (infinite plate)
-K_inf = 1 + sqrt(2*(sqrt(Ey/Ex) - nu_yx) + Ey/Gxy);
-
 xi = (d_hole/2) / (d_hole/2 + d0);
-stress_ratio = 1 + xi^2/2 + 3*xi^4/2 - (K_inf - 3)/2 * (5*xi^6 - 7*xi^8);
 
-P_hole = Pf / stress_ratio;
+% so it can be done with both axial and transverse
+K = @(A_load, A_trans) 1 + sqrt(2/A_trans * (sqrt(A_load*A_trans) - A(1,2) + (A_load*A_trans - A(1,2)^2)/(2*A(3,3))));
+ratio = @(K_inf) (2 + xi^2 + 3*xi^4 - (K_inf - 3) * (5*xi^6 - 7*xi^8)) / 2;
 
-fprintf('P with hole = %.1f psi\n', P_hole);
+% Axial (x) is 0 deg, hoop (y) is 90 deg
+P_hole_axial = min(p_fail_ys(angles == 0)) / ratio(K(A(1,1), A(2,2)));
+P_hole_hoop = min(p_fail_ys(angles == 90)) / ratio(K(A(2,2), A(1,1)));
+
+fprintf('Axial: P with hole = %.1f psi\n', P_hole_axial);
+fprintf('Hoop:  P with hole = %.1f psi\n', P_hole_hoop);
+fprintf('Actual P for failure  = %.1f psi\n', min(P_hole_axial, P_hole_hoop));
 
 %% Functions (same as first problem)
 

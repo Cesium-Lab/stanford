@@ -33,7 +33,7 @@ thickness = num_layers * material.h;  % mm, laminate thickness
 
 % small factor instead of 0 so ABD stays invertible
 small = 1e-6;
-Q_matrix_failed = getQ(material.E1, small*material.E2, small*material.G, small*material.nu1);
+Q_matrix_failed = getQ(material.E1, small*material.E2, material.G, small*material.nu1);  % reader Eq. 5.34, keep G12
 Q_fiber_failed = small * Q;
 
 % Tracking which ones fail
@@ -107,6 +107,8 @@ xlabel('Axial strain (\mu\epsilon)')
 ylabel('Axial stress (MPa)')
 legend('Hashin Prediction', 'Fig. 4 prediction', 'Location', 'northwest')
 grid on
+
+% Plot is very close to Figure 4, with the slopes changing as different fibers fail, just like the figure.
 
 %% Functions
 
