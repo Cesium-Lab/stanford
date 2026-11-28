@@ -44,7 +44,7 @@ Q_ply = repmat(Q, 1, 1, num_layers);
 [A,B,D,alpha,beta,delta] = laminate(Q_ply, T, angles, material.h);
 
 num_forces = 500;
-N = linspace(0, 1400, num_forces);  % Trying to get it to 16000 microstrain
+N = linspace(0, 2000, num_forces);  % Trying to get it to 16000 microstrain
 
 % Results
 eps_x = zeros(num_forces, 1);    % laminate axial strain

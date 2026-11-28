@@ -20,7 +20,6 @@ material.S = 10;
 
 material.h = 0.007;
 
-% Vessel, plies listed inside to outside, 0 deg = vessel axis
 angles = [0 60 -60 90 90 -60 60 0];
 num_layers = numel(angles);
 thickness = num_layers * material.h;  % in
@@ -35,7 +34,6 @@ T = @(x) [
     sin(x)*sin(x)   cos(x)*cos(x) -2*cos(x)*sin(x);
     -sin(x)*cos(x) sin(x)*cos(x)   cos(x)*cos(x)-sin(x)*sin(x)];
 
-% Each ply is an annulus, stepping inward from the outer surface
 d_out = D_outer - 2 * (num_layers - (1:num_layers)) * material.h;
 d_in = d_out - 2 * material.h;
 
