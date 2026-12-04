@@ -66,16 +66,19 @@ Graded by the autograder; nothing to include.
 Graded by the autograder; nothing to include.
 
 \subsection*{(iii)}
-% \begin{center}
-%     \includegraphics[width=\linewidth]{p2_kf_time.png}
-%     \includegraphics[width=0.6\linewidth]{p2_kf_map.png}
-% \end{center}
+\begin{center}
+    \includegraphics[width=\linewidth]{p2_kf_time.png}
+    \includegraphics[width=0.6\linewidth]{p2_kf_map.png}
+\end{center}
 
-\answer Final position errors: \underline{\hspace{4cm}} m; final standard deviation: \underline{\hspace{1.5cm}} m
+% NOTE: these are from the current (buggy) P2_kf.py -- re-run the notebook after fixing R and update.
+\answer Final position errors: $[0.241,\ 0.669,\ 0.608,\ 0.676]$ m; final standard deviation: 0.3516 m (all coordinates)
+
+% TODO: why do the ellipses shrink over time?
 
 \subsection*{(iv)}
 \begin{enumerate}[label=(\alph*)]
-    \item \answer $R = $ \underline{\hspace{2cm}}
+    \item \answer $R = 0$ (the $8\times 8$ zero matrix)
     \item
 \end{enumerate}
 
@@ -86,25 +89,30 @@ Graded by the autograder; nothing to include.
 \subsection*{(i)}
 \answer
 \[
-G_t = \begin{bmatrix} & & \\ & & \\ & & \end{bmatrix}
+G_t = \begin{bmatrix} 1 & 0 & -V_t \sin\theta_{t-1}\,\Delta t \\ 0 & 1 & V_t \cos\theta_{t-1}\,\Delta t \\ 0 & 0 & 1 \end{bmatrix}
 \]
 
 \subsection*{(ii)}
 \answer
 \[
-H_t^{i} = \begin{bmatrix} & & \\ & & \end{bmatrix}
+H_t^{i} = \begin{bmatrix}
+-\cos\theta_t & -\sin\theta_t & -(x^{mi} - x_t)\sin\theta_t + (y^{mi} - y_t)\cos\theta_t \\
+\sin\theta_t & -\cos\theta_t & -(x^{mi} - x_t)\cos\theta_t - (y^{mi} - y_t)\sin\theta_t
+\end{bmatrix}
 \]
 
 \subsection*{(iii)}
 Graded by the autograder; nothing to include.
 
 \subsection*{(iv)}
-% \begin{center}
-%     \includegraphics[width=\linewidth]{p3_ekf_time.png}
-%     \includegraphics[width=0.6\linewidth]{p3_ekf_map.png}
-% \end{center}
+\begin{center}
+    \includegraphics[width=\linewidth]{p3_ekf_time.png}
+    \includegraphics[width=0.6\linewidth]{p3_ekf_map.png}
+\end{center}
 
-\answer EKF position error: mean \underline{\hspace{1.5cm}} m, final \underline{\hspace{1.5cm}} m; dead reckoning final error: \underline{\hspace{1.5cm}} m
+\answer EKF position error: mean 0.124 m, final 0.023 m; dead reckoning final error: 2.263 m
+
+% TODO: why does dead reckoning drift while the EKF does not?
 
 \subsection*{(v)}
 
