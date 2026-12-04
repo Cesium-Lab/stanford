@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue]{hyperref}
+
+% Put the plots saved by the notebooks (the plots/ folder) next to this file,
+% or place this file inside your HW5 repo folder.
+\graphicspath{{plots/}{../plots/}{./}}
+
+\newcommand{\answer}{\par\noindent\textbf{Answer:} }
+
+\title{AA274A Homework 5}
+\author{Name: Colin Skinner \\ SUNet ID: colin13}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Collaborators:} None
+
+\noindent\textbf{Use of generative AI:} % TODO: edit to be accurate -- e.g. ``Used Claude to point out bugs in my code and to typeset LaTeX boilerplate/results; all solutions and explanations are my own.''
+
+% Keep each problem on its own page and every part in the order below.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 1: Frontier Exploration}
+
+\subsection*{(i)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(ii)}
+\begin{center}
+    \includegraphics[width=\linewidth]{p1_frontier.png}
+\end{center}
+
+\answer Frontier cells: 186; closest frontier state: $(0.5,\ 4.4)$; distance: 2.6 m
+
+% TODO: explain why frontier cells only appear at the top of the scan and in the doorway.
+
+\subsection*{(iii)}
+% TODO: purpose of each rule; why rule 2 doesn't stop goals next to walls/boxes; consequence for the navigator.
+
+\subsection*{(iv)}
+\begin{center}
+    \includegraphics[width=0.6\linewidth]{p1_exploration.png}
+\end{center}
+
+\answer Steps: 15; distance traveled: 27.75 m; fraction of free space mapped: 0.999
+
+% TODO: point out an inefficient greedy step, explain why closest-frontier causes it, propose a better goal choice.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 2: Kalman Filter for Landmark Localization}
+
+\subsection*{(i)}
+\answer $A = I_{8}$, $C = I_{8}$
+% TODO: one-line justification
+
+\subsection*{(ii)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(iii)}
+% \begin{center}
+%     \includegraphics[width=\linewidth]{p2_kf_time.png}
+%     \includegraphics[width=0.6\linewidth]{p2_kf_map.png}
+% \end{center}
+
+\answer Final position errors: \underline{\hspace{4cm}} m; final standard deviation: \underline{\hspace{1.5cm}} m
+
+\subsection*{(iv)}
+\begin{enumerate}[label=(\alph*)]
+    \item \answer $R = $ \underline{\hspace{2cm}}
+    \item
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 3: Extended Kalman Filter for Robot Localization}
+
+\subsection*{(i)}
+\answer
+\[
+G_t = \begin{bmatrix} & & \\ & & \\ & & \end{bmatrix}
+\]
+
+\subsection*{(ii)}
+\answer
+\[
+H_t^{i} = \begin{bmatrix} & & \\ & & \end{bmatrix}
+\]
+
+\subsection*{(iii)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(iv)}
+% \begin{center}
+%     \includegraphics[width=\linewidth]{p3_ekf_time.png}
+%     \includegraphics[width=0.6\linewidth]{p3_ekf_map.png}
+% \end{center}
+
+\answer EKF position error: mean \underline{\hspace{1.5cm}} m, final \underline{\hspace{1.5cm}} m; dead reckoning final error: \underline{\hspace{1.5cm}} m
+
+\subsection*{(v)}
+
+\end{document}
