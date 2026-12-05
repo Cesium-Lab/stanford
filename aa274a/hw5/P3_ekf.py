@@ -37,7 +37,7 @@ def jacobian_G(x, u, dt):
     G = np.array([
         [1, 0, -u[0]*np.sin(x[2])*dt],
         [0, 1, u[0]*np.cos(x[2])*dt],
-        [0, 0, u[1]*dt]
+        [0, 0, 1]
     ])
 
     ########## Code ends here ##########
@@ -60,7 +60,12 @@ def jacobian_H(x, landmarks):
         [-np.cos(x[2]), -np.sin(x[2])]
     ])
     B = landmarks - x[:2]
-    dBdx = -x[:2]
+
+    H = np.empty((len(B), 2, 3))
+    H[:, :, :2] = -A
+    H[:, :, 2] = B @ dAdx.T
+
+    H = H.reshape(-1, 3)
 
     ########## Code ends here ##########
     return H
@@ -73,7 +78,9 @@ def ekf_predict(mu, Sigma, u, dt, R):
         mu_bar: (3,), Sigma_bar: (3, 3)
     """
     ########## Code starts here ##########
-    raise NotImplementedError
+    mu_bar = dynamics(mu, u, dt)
+    A = jacobian_G(mu, u, dt)
+    Sigma_bar = A@Sigma@A.T + R
     ########## Code ends here ##########
     return mu_bar, Sigma_bar
 
@@ -85,7 +92,16 @@ def ekf_update(mu_bar, Sigma_bar, z, landmarks, Q):
         mu: (3,), Sigma: (3, 3)
     """
     ########## Code starts here ##########
-    raise NotImplementedError
+
+    resid = z - measurement(mu_bar, landmarks)
+    C = jacobian_H(mu_bar, landmarks)
+
+    S = C @ Sigma_bar @ C.T + Q
+    K = Sigma_bar @ C.T @ np.linalg.inv(S)
+
+    mu = mu_bar + K @ resid
+    Sigma = Sigma_bar - K @ C @ Sigma_bar
+
     ########## Code ends here ##########
     return mu, Sigma
 
@@ -102,6 +118,10 @@ def run_ekf(mu0, Sigma0, us, zs, landmarks, dt, R, Q):
     Sigmas = np.zeros((T + 1, 3, 3))
     mus[0], Sigmas[0] = mu0, Sigma0
     ########## Code starts here ##########
-    raise NotImplementedError
+    
+    for i in range(T):
+        mu_bar, Sigma_bar = ekf_predict(mus[i], Sigmas[i], us[i], dt, R)
+        mus[i+1], Sigmas[i+1] = ekf_update(mu_bar, Sigma_bar, zs[i], landmarks, Q)
+
     ########## Code ends here ##########
     return mus, Sigmas

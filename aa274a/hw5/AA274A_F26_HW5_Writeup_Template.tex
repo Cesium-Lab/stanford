@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue]{hyperref}
+
+\graphicspath{{plots/}{../plots/}{./}}
+
+\newcommand{\answer}{\par\noindent\textbf{Answer:} }
+
+\title{AA274A Homework 5}
+\author{Name: Colin Skinner \\ SUNet ID: colin13}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Collaborators:} None
+
+\noindent\textbf{Use of generative AI:} Used Claude to point out bugs in my code and to typeset LaTeX boilerplate/results and draft written answers.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 1: Frontier Exploration}
+
+\subsection*{(i)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(ii)}
+\begin{center}
+    \includegraphics[width=\linewidth]{p1_frontier.png}
+\end{center}
+
+\answer Frontier cells: 186; closest frontier state: $(0.5,\ 4.4)$; distance: 2.6 m.
+
+Frontier cells appear only at the top of the scanned area and in the doorway because those are the only places where the window around a cell contains unknown space (at least 25\%) and no known occupied cells. At the top, the 3 m sensing range ends, so the cells just beyond it are still unknown. In the doorway, the robot sees through the gap into the unsensed second room. Along the bottom of the scanned area and the wall between the rooms, the scan ends at walls, which are occupied cells. Every window centered near a wall contains occupied cells, so rule 2 (no occupied cells in the window) fails. These cells are also mostly bordered by known cells, or by the unknown region hidden behind the wall, so there is little new information to gain next to them.
+
+\subsection*{(iii)}
+\textbf{Purpose of the rules.}
+\begin{itemize}[nosep]
+    \item \emph{Rule 1 (at least 25\% unknown):} The goal must be next to unexplored space, so that going there and scanning reveals new information. Without it, we would pick goals in already-mapped areas.
+    \item \emph{Rule 2 (no occupied cells):} This keeps goals away from known obstacles so the goal is likely to be collision-free and reachable, with some clearance from walls and boxes.
+    \item \emph{Rule 3 (at least 35\% free):} This ensures the goal sits in or next to known free space, so it is reachable through explored territory, rather than in a region that is mostly unknown or in a tiny free pocket surrounded by unknown cells (e.g., sensing noise or a lone cell on the far side of a wall).
+\end{itemize}
+
+\textbf{Goals next to walls and boxes.} Rule 2 only counts occupied cells that have already been sensed. Frontier cells are by definition next to unknown space, and an obstacle that has not been scanned yet is unknown, not occupied. A goal can therefore pass rule 2 and still be right beside a wall or box that appears once the robot arrives and scans. Walls hidden behind other obstacles or beyond the sensing range have the same effect.
+
+\textbf{Consequence for the navigator.} The goal may be very close to, or even inside, the navigator's inflated obstacle region (its collision check uses the smaller \texttt{occupancy.window\_size}, not $w=11$). The planner may therefore fail to find a path, or the robot may have to approach the goal tightly and slowly. The navigator needs to handle infeasible goals, for example by replanning, moving the goal to the nearest free cell, or falling back to the next-best frontier.
+
+\subsection*{(iv)}
+\begin{center}
+    \includegraphics[width=0.6\linewidth]{p1_exploration.png}
+\end{center}
+
+\answer Steps: 15; distance traveled: 27.75 m; fraction of free space mapped: 0.999.
+
+\textbf{Inefficient greedy step.} [CHECK: pick a real step from your plot.] At step [$k$], the robot chose the closest frontier at [location] and scanned only a small patch of unknown space. It then had to travel back across [the doorway/room] to reach frontiers it had passed on the way, which cost extra distance. This happens because the greedy rule is myopic. It minimizes the straight-line distance to the next goal only, ignoring how much new area each frontier reveals, where the remaining frontiers lie, and whether a wall lies between the robot and the goal (so the true path is much longer than the Euclidean distance). It can therefore leave isolated frontiers behind and later pay to return to them, or oscillate between rooms.
+
+\textbf{Better goal choice.} Cluster frontier cells and score each cluster by a utility that trades off expected information gain against travel cost, e.g.
+\[
+\text{score} = \frac{\text{expected information gain (cluster size / number of unknown cells in the sensor footprint)}}{\text{path length}}
+\]
+or $\text{gain} - \lambda\cdot\text{cost}$. Use the planned path length (e.g., from A*) rather than straight-line distance, so goals behind walls are not preferred. Finishing the room the robot is in before crossing to another also avoids backtracking. A look-ahead over several goals (a TSP-like ordering) could reduce the total distance further.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 2: Kalman Filter for Landmark Localization}
+
+\subsection*{(i)}
+\answer $A = I_{8}$, $C = I_{8}$
+
+The landmarks are stationary, so $\mathbf{x}_t = \mathbf{x}_{t-1}$ (and there is no control input), giving $A = I_8$. The sensor directly measures all eight landmark coordinates in the world frame, so $\mathbf{z}_t = \mathbf{x}_t + \boldsymbol{\delta}_t$, giving $C = I_8$.
+
+\subsection*{(ii)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(iii)}
+\begin{center}
+    \includegraphics[width=\linewidth]{p2_kf_time.png}
+    \includegraphics[width=0.6\linewidth]{p2_kf_map.png}
+\end{center}
+
+% UPDATE these numbers after fixing R = 0 and re-running the notebook.
+\answer Final position errors: $[\ldots]$ m; final standard deviation: $[\ldots]$ m.
+
+The error ellipses shrink because every measurement adds information. The landmarks do not move, so there is no process noise to inflate the covariance in the prediction step, and the correction step reduces it each time:
+\[
+\Sigma_t = (I - K_t C)\bar\Sigma_t .
+\]
+Equivalently, the information matrix grows linearly, $\Sigma_t^{-1} = \Sigma_0^{-1} + t\,Q^{-1}$, so the per-coordinate variance is $1/(4+5t)$ and the uncertainty falls roughly like $1/\sqrt{t}$. The filter is effectively averaging many independent noisy measurements of the same fixed point.
+
+\subsection*{(iv)}
+\begin{enumerate}[label=(\alph*)]
+    \item \answer $R = 0$ (the $8\times 8$ zero matrix). This follows from the assumption that the landmarks are perfectly stationary, so their positions do not change between time steps and there is no process noise.
+    \item \answer The standard Kalman filter assumes:
+    \begin{itemize}[nosep]
+        \item the dynamics and measurement models are \emph{linear} in the state (with additive noise): $\mathbf{x}_t = A\mathbf{x}_{t-1} + B\mathbf{u}_t + \boldsymbol{\epsilon}_t$, $\mathbf{z}_t = C\mathbf{x}_t + \boldsymbol{\delta}_t$;
+        \item the process and measurement noises are zero-mean, white (independent over time), \emph{Gaussian}, and independent of each other, with known covariances $R$ and $Q$;
+        \item the initial belief is Gaussian with known mean and covariance;
+        \item the system is Markov (the current state depends only on the previous state and control).
+    \end{itemize}
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section*{Problem 3: Extended Kalman Filter for Robot Localization}
+
+\subsection*{(i)}
+\answer
+\[
+G_t = \begin{bmatrix} 1 & 0 & -V_t \sin\theta_{t-1}\,\Delta t \\ 0 & 1 & V_t \cos\theta_{t-1}\,\Delta t \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\subsection*{(ii)}
+\answer
+\[
+H_t^{i} = \begin{bmatrix}
+-\cos\theta_t & -\sin\theta_t & -(x^{mi} - x_t)\sin\theta_t + (y^{mi} - y_t)\cos\theta_t \\
+\sin\theta_t & -\cos\theta_t & -(x^{mi} - x_t)\cos\theta_t - (y^{mi} - y_t)\sin\theta_t
+\end{bmatrix}
+\]
+evaluated at the predicted state $\bar\mu_t$. The full $8\times 3$ Jacobian $H_t$ stacks $H_t^1,\dots,H_t^4$ vertically.
+
+\subsection*{(iii)}
+Graded by the autograder; nothing to include.
+
+\subsection*{(iv)}
+\begin{center}
+    \includegraphics[width=\linewidth]{p3_ekf_time.png}
+    \includegraphics[width=0.6\linewidth]{p3_ekf_map.png}
+\end{center}
+
+\answer EKF position error: mean 0.124 m, final 0.023 m; dead reckoning final error: 2.263 m.
+
+Dead reckoning integrates the controls open loop. Each step adds a little process noise (and any model/odometry error), and nothing ever corrects it, so the errors accumulate like a random walk and the pose error grows without bound. The EKF uses the same prediction step, but in each update it compares the measured landmark positions with those predicted from the current estimate and corrects the pose with the Kalman gain. Because the landmark positions are known, these measurements give absolute information about the robot's pose every step, which keeps the error and the covariance bounded.
+
+\subsection*{(v)}
+\answer \textbf{Scenario.} The TurtleBot makes a fast, sharp turn (large $\omega_t$) with a large time step, or starts with a large heading uncertainty. The dynamics $g$ and the measurement $h$ depend on $\sin\theta$ and $\cos\theta$, which are strongly nonlinear. The EKF linearizes at the current mean, which is only accurate when the uncertainty is small. With a large heading error or a large turn per step, the Gaussian is propagated through a poor linear approximation (and $g$ also treats the motion as a straight segment at the old heading $\theta_{t-1}$, while the robot actually moves along an arc). The estimate becomes biased and the covariance becomes overconfident, which can lead to divergence. The same happens when the robot is very close to a landmark, where the measurement changes rapidly with $\theta$.
+
+\textbf{Strategy.} Several would help: (1) use an iterated EKF, relinearizing the measurement around the updated estimate; (2) use an unscented Kalman filter, which propagates sigma points through the true nonlinear functions instead of linearizing; (3) use a particle filter, which handles strongly nonlinear or multimodal beliefs (e.g., global localization); or (4) use a smaller $\Delta t$ and integrate the dynamics along the arc (e.g., with the midpoint heading) so the model is more accurate.
+
+\end{document}

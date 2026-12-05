@@ -15,7 +15,8 @@ def landmark_model(num_landmarks=4):
     A = np.eye(n)
     C = np.eye(n)
 
-    R = 0.2*np.eye(n)
+    R = np.zeros((n,n))
+    # R = 0.1**3 *np.eye(n)
     ########## Code ends here ##########
     return A, C, R
 
@@ -68,8 +69,8 @@ def run_kf(mu0, Sigma0, zs, A, C, R, Q):
     ########## Code starts here ##########
     
     for i in range(T):
-        mu_bar, Sigma_bar = kf_predict(mus[i], Sigmas[i], A, Q)
-        mus[i+1], Sigmas[i+1] = kf_update(mu_bar, Sigma_bar, zs[i], C, R)
+        mu_bar, Sigma_bar = kf_predict(mus[i], Sigmas[i], A, R)
+        mus[i+1], Sigmas[i+1] = kf_update(mu_bar, Sigma_bar, zs[i], C, Q)
 
     ########## Code ends here ##########
     return mus, Sigmas
