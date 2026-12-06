@@ -49,7 +49,7 @@ Each C-channel is laid up as $[+45/{-45}]_s$. When the two channels are placed b
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\textwidth]{fig_cross_section.png}
+  \includegraphics[width=0.8\textwidth]{figs/fig_crosssection.png}
   \caption{Cross-section of the final I-beam (ply thicknesses exaggerated for clarity).}
   \label{fig:xsec}
 \end{figure}
@@ -82,6 +82,46 @@ All twenty plies fit on the $12\inch$ by $72\inch$ sheet, as shown in Figure~\re
 \end{figure}
 
 
+%%% BEGIN SLOP 
+\todo{START OF SLOP}
+\subsection{Stiffness and Strength Predictions}
+Predictions use classical lamination theory with the T800/3900-2 properties ($E_1 = 23.2$, $E_2 = 1.30$, $G_{12} = 0.90$\,Msi, $\nu_{12} = 0.28$; $X_t = 412$, $X_c = 225$, $Y_t = 10$, $Y_c = 24.3$, $S = 10$\,ksi; $h = 0.007\inch$), implemented in \texttt{ibeam\_predictions.py} (Appendix~\ref{app:code}). From the flange and web $\mathbf{A}$ matrices (Appendix~\ref{app:matrices}), the equivalent moduli $E_x = 1/(a_{11}t)$ and $G_{xy} = 1/(a_{66}t)$ are $E_x^f = 13.3$\,Msi, $E_x^w = 3.15$\,Msi and $G_{xy}^w = 5.97$\,Msi.
+
+\paragraph{Stiffness.} With flange width $b = 1\inch$, web height $h_w = 1\inch$, flange centroid $z_f = 0.528\inch$ and span $L = 12\inch$,
+\begin{gather}
+  EI = 2\!\left( \frac{b\,z_f^2}{a_{11}^f} + b\,D_{11}^f \right) + E_x^w t_w \frac{h_w^3}{12}, \qquad
+  GA = G_{xy}^w t_w h_w, \\
+  k = \left( \frac{L^3}{48\,EI} + \frac{L}{4\,GA} \right)^{-1} = 1892\ \text{N/mm}.
+\end{gather}
+The flanges provide 97\% of $EI$, and web shear adds 10\% to the deflection.
+
+\paragraph{Strength.} With $M = PL/4$ and $V = P/2$, the flange strain is $\varepsilon_x = M z_f/EI$ and the web shear flow is $q = V(EQ)/EI$. These give laminate midplane strains $\boldsymbol{\varepsilon}^0 = \mathbf{a}\mathbf{N}$, which are rotated into each ply and checked with max stress and Tsai--Wu. Local buckling of each flange outstand ($b_o = 0.472\inch$, one edge free) is checked with
+\begin{equation}
+  N_{x,\mathrm{cr}} = \frac{12\,D_{66}^f}{b_o^2} + \frac{\pi^2 D_{11}^f}{(L/2)^2}.
+\end{equation}
+
+
+Table~\ref{tab:strength} shows that buckling of the top flange governs at 2.1\,kN, far below first-ply failure.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Predicted failure loads (midspan load $P$, Tsai--Wu for first-ply failure)}
+  \label{tab:strength}
+  \begin{tabular}{l c}
+    \toprule
+    \textbf{Mode} & \textbf{Load (N)} \\
+    \midrule
+    Top flange outstand buckling           & 2102 \\
+    Flange first-ply failure ($+45^\circ$) & 7750 \\
+    Web first-ply failure ($-45^\circ$)    & 34451 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\todo{END OF SLOP}
+
+%%% END SLOP 
+
 \todo{(see Appendix \ref{app:matrices} for preliminary calculations)}
 
 \vspace{20 in}
@@ -98,7 +138,16 @@ The beam was fabricated using the following steps:
   \item Clean up all scrap materials and consolidate any tools used in the lab workspace.
 \end{enumerate}
 
-\paragraph{We failed smh} While the desired layup for the composite was intended to be symmetric for the $[+45/{-45}]_s$ C-channels, during manufacturing our team instead created $[+45/{-45}/{+45}/{-45}]$ C-channels, removing the expected symmetric properties of the C-channels. Since the C-channels were no longer symmetric, the I-beam would then experience some warping and twisting when cured in the autoclave. The coupling stiffness matrix $B$ has nonzero values for $B_{16}$ and $B_{26}$, which couples in-plane stretching to twisting and in-plane shear to bending. These nonzero terms affect the thermal resultants and introduce unintended curvature in the C-channel as the sample cools down. Our final C-channel remains a balanced layup with a zero $D$ matrix, preventing coupling between bending and twisting.
+\paragraph{We failed smh} While the desired layup for the composite was intended to be symmetric for the $[+45/{-45}]_s$ C-channels, during manufacturing our team instead created $[+45/{-45}/{+45}/{-45}]$ C-channels, removing the expected symmetric properties of the C-channels. Since the C-channels were no longer symmetric, the I-beam would then experience some warping and twisting when cured in the autoclave. The coupling stiffness matrix $B$ has nonzero values for $B_{16}$ and $B_{26}$, which couples in-plane stretching to twisting and in-plane shear to bending. These nonzero terms affect the thermal resultants and introduce unintended curvature in the C-channel as the sample cools down. This can be determined through the following sets of equations:
+\begin{align}
+\{N^T\} &= \sum_{k=1}^{n} [\bar{Q}]_k \{\bar{\alpha}\}_k \, \Delta T \, \left( z_k - z_{k-1} \right), \\
+\{M^T\} &= \frac{1}{2} \sum_{k=1}^{n} [\bar{Q}]_k \{\bar{\alpha}\}_k \, \Delta T \, \left( z_k^2 - z_{k-1}^2 \right), \\
+\begin{Bmatrix} N^T \\ M^T \end{Bmatrix} &=
+\begin{bmatrix} A & B \\ B & D \end{bmatrix}
+\begin{Bmatrix} \varepsilon^0 \\ \kappa \end{Bmatrix}.
+\end{align}
+
+Our final C-channel remains a balanced layup with a zero $D$ matrix, preventing coupling between bending and twisting.
 
 \section{Comparison}
 Because this beam has not yet been tested, the comparisons between predicted and measured stiffness, strength, and failure modes will be added in the final report (see Appendix A for preliminary calculations). At this stage, the selected design is compared against two alternatives the team considered.
@@ -111,10 +160,10 @@ A second design route was to fabricate an II-beam. While this design would perfo
 A final design consideration was the web thickness. Each $45^\circ$ ply consumes about 2.8\inch\ of sheet length, and more importantly, the C-channel gets harder to wrap the more layers it has. The team landed on an eight-ply web to balance shear capacity with ease of manufacturing and beam weight.
 
 
-\begin{figure}
+\begin{figure}[h!]
     \centering
     \includegraphics[width=0.9\linewidth]{beam_setup.png}
-    \caption{Enter Caption}
+    \caption{Test Fixture Setup}
     \label{fig:beam-setup}
 \end{figure}
 
@@ -141,6 +190,28 @@ A final design consideration was the web thickness. Each $45^\circ$ ply consumes
 Once the I-beam began experiencing a load from the test fixture after a crosshead displace of roughly 2.2 mm, the load and displacement increased linearly at a rate of 1262 N/mm. Once the beam reached a loading of 1.71 kN and displacement of 4.16 mm, the beam experienced damage for the first time. After this first damage, the load and displacement continued growing linearly at a rate of 792 N/mm until the peak load of 2.64 kN is reached at a displacement of 5.49 mm. After the peak load, the experienced load continues to drop as more fibers and materials break.
 
 
+
+Table~\ref{tab:pred_vs_meas} compares the predicted and measured performance, normalized by the measured beam mass of 67\,g.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Predicted versus measured performance\todo{SLOP}}
+  \label{tab:pred_vs_meas}
+  \begin{tabular}{l c c}
+    \toprule
+    \textbf{Quantity} & \textbf{Predicted} & \textbf{Measured} \\
+    \midrule
+    Stiffness (N/mm)                & -- & 1262 \\
+    Specific stiffness (N/mm per g) & -- & 18.8 \\
+    Failure / peak load (N)         & -- & 2636.2 \\
+    Specific strength (N/g)         & -- & 39.35 \\
+    Failure mode                    & PUT IN & Top-flange compression \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
 \paragraph{Possible Improvements}
 In our experimental case, the beam was only loaded one way, with supports on the bottom and force down from the top center. If this is the only use case, we could strengthen the failure point, which was due to compression on the top. One improvement could be strengthening the upper flange by adding a $0^\circ$ ply to the top, and another on the bottom of that flange, on both sides of the web. The trade-off is that the beam is heavier, and must be oriented correctly in relation to this ideal load case.
 \todo{Calculation for this? }
@@ -155,6 +226,13 @@ The finalized design meets all project specifications. This includes a 15\inch\ 
 
 \clearpage
 \appendix
+\section{Material Properties}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{properties.png}
+    \caption{T800/3900-2 Properties}
+    \label{fig:properties}
+\end{figure}
 \section{Preliminary I-Beam Calculations}
 \label{app:matrices}
 
