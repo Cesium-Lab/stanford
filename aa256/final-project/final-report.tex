@@ -98,7 +98,7 @@ The beam was fabricated using the following steps:
   \item Clean up all scrap materials and consolidate any tools used in the lab workspace.
 \end{enumerate}
 
-\paragraph{We failed smh} While the desired layup for the composite was intended to be symmetric for the $[+45/{-45}]_s$ C-channels, during manufacturing our team instead created $[+45/{-45}/{+45}/{-45}]$ C-channels, removing the expected symmetric properties of the C-channels. Since the C-channels were no longer symmetric, the I-beam would then experience some warping and twisting when cured in the autoclave. The coupling stiffness matrix $\mathbf{B}$ includes non-zero values meaning that as 
+\paragraph{We failed smh} While the desired layup for the composite was intended to be symmetric for the $[+45/{-45}]_s$ C-channels, during manufacturing our team instead created $[+45/{-45}/{+45}/{-45}]$ C-channels, removing the expected symmetric properties of the C-channels. Since the C-channels were no longer symmetric, the I-beam would then experience some warping and twisting when cured in the autoclave. The coupling stiffness matrix $B$ has nonzero values for $B_{16}$ and $B_{26}$, which couples in-plane stretching to twisting and in-plane shear to bending. These nonzero terms affect the thermal resultants and introduce unintended curvature in the C-channel as the sample cools down. Our final C-channel remains a balanced layup with a zero $D$ matrix, preventing coupling between bending and twisting.
 
 \section{Comparison}
 Because this beam has not yet been tested, the comparisons between predicted and measured stiffness, strength, and failure modes will be added in the final report (see Appendix A for preliminary calculations). At this stage, the selected design is compared against two alternatives the team considered.
@@ -113,7 +113,7 @@ A final design consideration was the web thickness. Each $45^\circ$ ply consumes
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.9\linewidth]{beam-setup.png}
+    \includegraphics[width=0.9\linewidth]{beam_setup.png}
     \caption{Enter Caption}
     \label{fig:beam-setup}
 \end{figure}
@@ -142,7 +142,8 @@ Once the I-beam began experiencing a load from the test fixture after a crosshea
 
 
 \paragraph{Possible Improvements}
-X
+In our experimental case, the beam was only loaded one way, with supports on the bottom and force down from the top center. If this is the only use case, we could strengthen the failure point, which was due to compression on the top. One improvement could be strengthening the upper flange by adding a $0^\circ$ ply to the top, and another on the bottom of that flange, on both sides of the web. The trade-off is that the beam is heavier, and must be oriented correctly in relation to this ideal load case.
+\todo{Calculation for this? }
 
 \paragraph{Failure Analysis} 
 
