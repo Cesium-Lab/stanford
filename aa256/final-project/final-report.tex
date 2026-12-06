@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{graphicx}
+\usepackage{booktabs, tabularx}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage[font=small, labelfont=it, textfont=it]{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\newcommand{\todo}[1]{\textcolor{red}{TODO: #1}}
+
+\sisetup{exponent-product=\times, retain-explicit-plus=false}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\lstset{language=Matlab, basicstyle=\ttfamily\footnotesize, keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!45!black}, stringstyle=\color{purple!80!black}, breaklines=true,
+  columns=fullflexible, frame=single, framerule=0.3pt, rulecolor=\color{black!40},
+  numbers=left, numberstyle=\tiny\color{black!50}, showstringspaces=false}
+
+\newcommand{\inch}{\ensuremath{''}}
+
+\begin{document}
+
+\begin{center}
+  {\large AA256 Design of Composite Structures}\\[4pt]
+  {\LARGE\bfseries Composite I-Beam: Final Report}\\[8pt]
+  Team members: Kabir Cheema, Florian Grader-Beck, Nikhil Seshadri, Matthew Simpson, Colin Skinner, Suqi Wu\\[2pt]
+  Fall 2026
+\end{center}
+\vspace{-0.5em}\noindent\rule{\textwidth}{0.6pt}
+
+\section{Problem Statement}
+The objective of this project is to design and fabricate a composite beam that maximizes bending stiffness and strength per unit weight in a three-point bending test. The beam is loaded at its midspan and is simply supported on a $12\inch$ span, with $1.5\inch$ overhangs at each end.
+
+The design must satisfy the following constraints. First, the beam must be $15\inch$ long, with a web depth of $1\inch$, and top and bottom flanges each less than $2\inch$ wide. Second, all plies must be cut from a single $12\inch$ by $72\inch$ sheet of T800SC/3900-2B unidirectional carbon/epoxy prepreg, with a ply thickness of 0.191\,mm. Third, all parts of the beam must be co-cured together.
+
+\section{Design Strategy}
+In three-point bending, the flanges carry most of the bending moment as axial tension and compression, while the web carries the transverse shear. The flanges therefore use $0^\circ$ plies, which put the fibers along the beam axis where they are stiffest and strongest. The web uses $\pm45^\circ$ plies, which makes the web efficient in shear and resistant to shear buckling.
+
+Rather than building the web and flanges as separate pieces, the I-beam was made from two $\pm45^\circ$ C-channels placed back-to-back. Each C-channel is wrapped around one of the $1\inch \times 1\inch \times 15\inch$ aluminum bars supplied by the teaching team. The $\pm45^\circ$ plies run continuously from the web into the flange legs, which gives a fiber load path for transferring shear flow between the web and flanges. This approach was chosen over bonding three separate layups for the web and flanges, which would result in weak joints above and below the web where the shear flow is transferred.
+
+Each flange combines $0^\circ$ plies on both sides of the C-channel legs. Two $0.485\inch$ wide $0^\circ$ plies (labelled M in Fig.~\ref{fig:xsec} below) lie on opposite faces of the aluminum bars provided for fabrication. The $\pm45^\circ$ C-channel plies wrap over and around these plies to sandwich them in place. Two 1\inch-wide $0^\circ$ plies (labelled K in Fig.~\ref{fig:xsec}) then cover the outside of each flange, flush with the C-channel legs below. This places $0^\circ$ material at the top and bottom of the section, gives a flange width of 1\inch, and keeps the flanges symmetric so they do not warp during curing.
+
+Each C-channel is laid up as $[+45/{-45}]_s$. When the two channels are placed back-to-back, the combined eight-ply web is $[+45/{-45}/{-45}/{+45}]_s$, which is symmetric and balanced. This avoids extension--shear and bending--twist coupling in the web. For simplicity, the team wanted to avoid splicing multiple plies together within a single layer of any layup, so the C-channel plies set the main geometric limits on the design. A 15\inch-long strip cut at $45^\circ$ from a 12\inch-wide sheet can be at most 1.97\inch\ wide. The width must wrap the 1\inch\ web height plus both legs, which fixes the leg length at about 0.485\inch\ per ``C'', with a total flange width of 0.97\inch. However, when accounting for the extra thickness of the plies used to form each ``C'', the total flange width is closer to 1\inch. Figure~\ref{fig:xsec} shows the cross-section of the finished beam.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_cross_section.png}
+  \caption{Cross-section of the final I-beam (ply thicknesses exaggerated for clarity).}
+  \label{fig:xsec}
+\end{figure}
+
+Table~\ref{tab:plies} lists the complete set of plies used, including their dimensions, quantities, and angles.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ply schedule (all plies T800SC/3900-2B, 15.00\inch\ long)}
+  \label{tab:plies}
+  \begin{tabularx}{\textwidth}{l l c l X}
+    \toprule
+    \textbf{Ply set} & \textbf{Orientation} & \textbf{Qty} & \textbf{Cut size} & \textbf{Location} \\
+    \midrule
+    C1--C8 & $+45^\circ/{-45^\circ}$ & 8 & $15.00\inch \times 1.97\inch$  & C-channels, 4 per channel: $[+45/{-45}]_s$, wrapping the web and both legs \\
+    M1--M8 & $0^\circ$               & 8 & $15.00\inch \times 0.485\inch$ & Two per mandrel top/bottom face, sandwiched under the C-channel legs \\
+    K1--K4 & $0^\circ$               & 4 & $15.00\inch \times 1.00\inch$  & Outer flange caps, two per flange \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+All twenty plies fit on the $12\inch$ by $72\inch$ sheet, as shown in Figure~\ref{fig:template}. The eight $45^\circ$ strips fit in the first 31.5\inch\ of the sheet, the twelve $0^\circ$ strips fit into a 15\inch\ section, and the rest is spare.
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_cut_template.png}
+  \caption{Cutting template for the $72\inch \times 12\inch$ prepreg sheet (fibers along the 72\inch\ direction). C1--C8: $\pm45^\circ$ C-channel plies; K1--K4: $0^\circ$ cap plies; M1--M8: $0^\circ$ plies beneath the C legs.}
+  \label{fig:template}
+\end{figure}
+
+
+\todo{(see Appendix \ref{app:matrices} for preliminary calculations)}
+
+\vspace{20 in}
+\section{Method of Approach}
+The beam was fabricated using the following steps:
+\begin{enumerate}[itemsep=2pt]
+  \item Mark the edges of the sheet according to the template in Fig.~\ref{fig:template}, then cut out all plies using a straight edge and utility knife.
+  \item Make two marks on the top and bottom faces of the aluminum bars, $1.5\inch$ from each end. This will center the layups for the $15\inch$ C-channels.
+  \item Place two M plies on the top and bottom faces of each aluminum bar, against the inner edges.
+  \item One at a time, wrap four C plies around each bar and over the M plies to form the $[+45/{-45}]_s$ C-channels. Flip four of the $45^\circ$ strips to obtain $-45^\circ$ plies. Use a roller and heat gun as appropriate to minimize creases and ensure the layers stick.
+  \item Place the two C-channels back to back so that their webs form the eight-ply web, then use two clamps to press them together.
+  \item Lay two $0^\circ$ (K) plies each on both the top and bottom flanges.
+  \item Wrap the I-beam in release film (marked with the appropriate group number) and vacuum bag the part to prepare it for curing.
+  \item Clean up all scrap materials and consolidate any tools used in the lab workspace.
+\end{enumerate}
+
+\paragraph{We failed smh} While the desired layup for the composite was intended to be symmetric for the $[+45/{-45}]_s$ C-channels, during manufacturing our team instead created $[+45/{-45}/{+45}/{-45}]$ C-channels, removing the expected symmetric properties of the C-channels. Since the C-channels were no longer symmetric, the I-beam would then experience some warping and twisting when cured in the autoclave. The coupling stiffness matrix $\mathbf{B}$ includes non-zero values meaning that as 
+
+\section{Comparison}
+Because this beam has not yet been tested, the comparisons between predicted and measured stiffness, strength, and failure modes will be added in the final report (see Appendix A for preliminary calculations). At this stage, the selected design is compared against two alternatives the team considered.
+
+
+The first option was to make separate layups for the web and flanges. Although this design would be simpler to manufacture than the C-channels, the joints between the web and flanges would depend on bonding a thin laminate edge. To avoid premature failures at these joints, this design was rejected in favor of C-channels.
+
+A second design route was to fabricate an II-beam. While this design would perform better in torsion, wrapping a closed section requires a ply perimeter well beyond the 1.97\inch\ maximum $45^\circ$ strip width, so the plies would have to be spliced. Removing the aluminum bars from a closed section is also harder. Because of these difficulties in fabrication, this alternative was rejected early on.
+
+A final design consideration was the web thickness. Each $45^\circ$ ply consumes about 2.8\inch\ of sheet length, and more importantly, the C-channel gets harder to wrap the more layers it has. The team landed on an eight-ply web to balance shear capacity with ease of manufacturing and beam weight.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{beam-setup.png}
+    \caption{Enter Caption}
+    \label{fig:beam-setup}
+\end{figure}
+
+% Compare the designs considered.
+
+% Compare theoretical predictions with measured performance. Experimental test results must be included.
+
+% Discuss possible design improvements based on the experimental results, along with key takeaways and lessons learned.
+
+% Optional failure analysis: Teams that discuss the predicted failure mode and compare it with the observed failure will receive extra credit toward the final grade.
+
+
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/group14_load_displacement.png}
+    \caption{Load versus Displacement Experimental Results}
+    \label{fig:load_displacement}
+\end{figure}
+
+\paragraph{Experimental Analysis} 
+
+Once the I-beam began experiencing a load from the test fixture after a crosshead displace of roughly 2.2 mm, the load and displacement increased linearly at a rate of 1262 N/mm. Once the beam reached a loading of 1.71 kN and displacement of 4.16 mm, the beam experienced damage for the first time. After this first damage, the load and displacement continued growing linearly at a rate of 792 N/mm until the peak load of 2.64 kN is reached at a displacement of 5.49 mm. After the peak load, the experienced load continues to drop as more fibers and materials break.
+
+
+\paragraph{Possible Improvements}
+X
+
+\paragraph{Failure Analysis} 
+
+\section{Summary}
+The team designed and built an I-beam formed from two back-to-back $[+45/{-45}]_s$ C-channels wrapped on $1\inch \times 1\inch \times 15\inch$ aluminum bars. Each flange is sandwiched between two $0^\circ$ plies beneath the C-channel legs and two $0^\circ$ plies on the outside. The resulting beam is 15\inch\ long with a 1\inch\ web depth and a flange width of 1.00\inch. It has an eight-ply $\pm45^\circ$ web that is symmetric and balanced to avoid any warping during cure. All twenty plies were cut from the supplied sheet and used about 40\% of the material. Strength and stiffness predictions will follow from the shear-flow and failure analysis covered later in the quarter.
+
+\section{Conclusions}
+The finalized design meets all project specifications. This includes a 15\inch\ length, a 1\inch\ web depth, a flange width under 2\inch, and a single co-cured part made from the supplied material. When balancing the different fabrication approaches, the team chose a C-channel design for the I-beam to provide a continuous fiber path between the web and flanges, which are primarily composed of $\pm45^\circ$ and $0^\circ$ plies, respectively. The main fabrication risks are gaps at the web-flange junctions, accurate alignment of the $45^\circ$ plies, and consolidation of the web. These will be addressed by carefully aligning the layups for the C-channels, and by clamping the aluminum blocks during the curing process. The next steps are to complete the analytical predictions, test the beam under load, and compare predicted and measured performance after testing.
+
+\clearpage
+\appendix
+\section{Preliminary I-Beam Calculations}
+\label{app:matrices}
+
+\subsection{Flange Matrices}
+Layup: $[0/0/45/{-45}/{-45}/45/0/0]$
+\input{mat_flange.tex}
+
+\subsection{Web Matrices}
+Layup: $[45/{-45}/{-45}/45/45/{-45}/{-45}/45]$
+\input{mat_web.tex}
+
+\subsection{MATLAB function to calculate A-B-D and alpha-beta-delta matrices}
+\lstinputlisting{get_ABD_abd.m}
+
+\subsection{Images}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/I_beam_pretest.jpg}
+    \caption{Completed I-beam before loading test.}
+    \label{fig:I_beam_pretest}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/I_beam_post_test.jpg}
+    \caption{Completed I-beam after test.}
+    \label{fig:I_beam_post_test}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[angle=180, width=0.9\linewidth]{figs/zoomed_in_failure.jpg}
+    \caption{Zoomed-in image of I-beam compression failure.}
+    \label{fig:zoomed_in_failure}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/beam_weight.jpg}
+    \caption{Weighing the I-beam.}
+    \label{fig:beam_weight}
+\end{figure}
+
+\end{document}

@@ -1,5 +1,7 @@
 """Side-view schematic of the 3-point bend test, styled to match the cross-section figure."""
 
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Polygon, Rectangle
 
@@ -57,7 +59,7 @@ def main() -> None:
     ax.annotate("", (xm, y_top + NOSE_R + 0.45), (xm, y_top + 2.1),
                 arrowprops=dict(arrowstyle="-|>", color="#C0392B", lw=2.5, mutation_scale=25))
     ax.text(xm + 0.2, y_top + 1.75, "P", fontsize=18, color="#C0392B", style="italic", va="center")
-    ax.text(xm + 0.45, y_top + 1.35, "loading nose\n(midspan)", fontsize=11, va="center")
+    # ax.text(xm + 0.45, y_top + 1.35, "loading nose\n(midspan)", fontsize=11, va="center")
 
     # Dimensions.
     hdim(ax, 0, BEAM_LEN, y_top + 2.5, f'beam length {BEAM_LEN:.2f}"')
@@ -85,16 +87,15 @@ def main() -> None:
     # ax.text(xs[0] - 0.5, -2 * ROLLER_R - 0.25, "roller\nsupport", fontsize=11, ha="right", va="center")
     # ax.text(xs[1] + 0.5, -2 * ROLLER_R - 0.25, "roller\nsupport", fontsize=11, ha="left", va="center")
 
-    ax.text(BEAM_LEN / 2, y_span - 1.35,
-            'Side view, 3-point bend. Ply thicknesses exaggerated ×4 (cured ply = 0.191 mm = 0.0075"). '
-            "Plies: T800SC/3900-2B, all 15.00\" long.",
-            ha="center", fontsize=11, style="italic")
+    # ax.text(BEAM_LEN / 2, y_span - 1.35,
+    #         'Side view, 3-point bend.',
+    #         ha="center", fontsize=11, style="italic")
 
     ax.set_xlim(-0.6, BEAM_LEN + 1.6)
     ax.set_ylim(y_span - 1.6, y_top + 3.0)
     ax.set_aspect("equal")
     ax.axis("off")
-    fig.savefig("beam_setup.png", dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(Path(__file__).parent / "beam_setup.png", dpi=200, bbox_inches="tight", facecolor="white")
 
 
 if __name__ == "__main__":
