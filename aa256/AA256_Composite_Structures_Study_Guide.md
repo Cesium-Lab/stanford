@@ -25,13 +25,13 @@ Constituents (fiber + matrix)
 | Week | Topic | Section here |
 |---|---|---|
 | 1 | Advantages, promises, concerns | §1 |
-| 2 | Constituents, plies, elasticity, transformations | §2–§4 |
-| 3 | Ply & laminate, plate equations | §4–§5 |
-| 4 | Lamination, cure, thermal/moisture effects | §5–§7 |
-| 5 | Composite beams, I-beams, sandwich | §8 |
-| 6 | Failure criteria, progressive failure | §9 |
-| 8 | Notched composites, bolted joints; edge delamination | §10–§11 |
-| 9 | Delamination energy methods, impact (BVI), NDT/SHM, multifunctional | §11–§12 |
+| 2 | Constituents, plies, elasticity, transformations | §2–§3 |
+| 3 | Ply & laminate, plate equations | §3–§4 |
+| 4 | Lamination, cure, thermal/moisture effects | §4–§6 |
+| 5 | Composite beams, I-beams, sandwich; composite tubes (5-2) | §7 |
+| 6 | Failure criteria, progressive failure | §8 |
+| 8 | Notched composites, bolted joints; edge delamination | §9–§10 |
+| 9 | Delamination energy methods, impact (BVI), NDT/SHM, multifunctional | §10–§11 |
 
 ---
 
@@ -412,6 +412,66 @@ This is the **parallel-axis theorem** generalized to laminated sections.
 - **Honeycomb sandwich:** facesheets + core (HOBE expansion process; also CFRP folded honeycomb). Failure/damage types: **dent + crushed core, face–core debonding, wrinkle**. Repair: scarf the damaged facesheet, replace core with core-splice adhesive, add film adhesive, filler ply and repair plies.
 - Aircraft sandwich uses: fairings, landing-gear doors, ducts, engine inner barrel.
 
+### 7.8 Composite tubes (Week 5-2)
+*Transcribed from the mostly handwritten Week 5-2 deck. Notation: $x_1$ = tube axis, $\theta$ = angle around the section, $x_3=r\sin\theta$, $r_c$ (or $R_0$) = mid-wall radius, $A^*$ = area enclosed by the wall's median line, $s$ = perimeter of that median line, $t$ = wall thickness, $[\alpha]=[A]^{-1}$ (in-plane compliance of the wall laminate). Wall-laminate axes: 1 = axial, $t$ (or $\theta$) = hoop, $s$ = shear.*
+
+#### Bending of circular laminated tubes
+Kirchhoff (small deflection): $u_1=u_1^0(x_1)-x_3\beta$, $\beta=\partial w/\partial x_1$, so
+$$e_1=e_1^0-x_3\frac{\partial^2w}{\partial x_1^2}=e_1^0+x_3k_1$$
+Isotropic check: $M_1=\int_A\sigma_1x_3\,dA=EIk_1$, $I=\frac\pi4(r_o^4-r_i^4)$.
+
+Composite, **balanced plies only** ($\pm\theta$ pairs, 0, 90; no lone $+\theta$ or $-\theta$), ply $k$ between $r_i+t_{k-1}$ and $r_i+t_k$:
+$$M_1=\int_0^{2\pi}\sum_{k=1}^{M}\int_{r_i+t_{k-1}}^{r_i+t_k}\bar Q^k_{11}\,(e_1^0+r\sin\theta\,k_1)\,r^2\sin\theta\,dr\,d\theta=B_1e_1^0+D_1k_1$$
+$$B_1=\int_0^{2\pi}\!\!\sum_k\!\int\bar Q^k_{11}r^2\sin\theta\,dr\,d\theta=0\quad(\textstyle\int_0^{2\pi}\sin\theta\,d\theta=0)$$
+$$\boxed{D_1=\frac\pi4\sum_{k=1}^{M}\bar Q^k_{11}\big[(r_i+t_k)^4-(r_i+t_{k-1})^4\big]=\sum_k\bar Q^k_{11}I_k},\qquad M_1=D_1k_1$$
+So a tube's bending rigidity is just "$EI$ ply by ply": each ply's $\bar Q_{11}$ times that ply ring's moment of inertia. (Plane stress version: $1/\bar S_{11}$ in place of $\bar Q_{11}$, as in §7.6.)
+
+#### Bending of tubes with an arbitrary symmetric cross-section
+Assumptions: (1) long beam, (2) thin section, (3) Kirchhoff–Love.
+$$\{M\}=\begin{Bmatrix}{}^3M_1\\{}^2M_1\end{Bmatrix}=\int_H\!\!\int_s\sigma_1\begin{Bmatrix}x_3\\x_2\end{Bmatrix}ds\,dt,\qquad \sigma_1^i=Q^i_{11}\,(e_1^0+x_3k_1)$$
+$$\{M\}=\Big(\sum_i Q^i_{11}\begin{Bmatrix}{}^3I_i\\{}^2I_i\end{Bmatrix}\Big)k_1$$
+where ${}^3I_i,{}^2I_i$ are layer $i$'s moments of inertia about the neutral axes. Wall contour $r(\theta)$: $ds=[r^2+(dr/d\theta)^2]^{1/2}d\theta$; if $dr/d\theta\ll r$, $ds\approx r\,d\theta$. For a symmetric section $B_1=0$, so again $D_1=\sum_k\bar Q^k_{11}I_k$, $M_1=D_1k_1$.
+
+Elliptical example: $f=\dfrac{x_2^2}{a^2}+\dfrac{x_3^2}{b^2}-1$, $\ \phi=\tan^{-1}\!\Big(\dfrac{a^2}{b^2}\cot\theta\Big)$, $\ r_i^2(\theta)=\dfrac{a^2b^2}{(a^2-b^2)\sin^2\theta+b^2}$.
+
+#### Torsion of thin-walled tubes — isotropic baseline (Bredt–Batho)
+Assumptions: (1) free warping (no end constraints), (2) cross-section shape unchanged by deformation, (3) constant shear flow around the wall (thin wall). Wall laminate symmetric about its own mid-surface.
+
+Shear flow $q=\int_{-t/2}^{t/2}\tau\,dt=t\tau$. Equilibrium:
+$$T=M_{11}=\oint q\,r_c\sin\theta\,ds=\oint q\,(\vec r_c\times d\vec s)=\boxed{2qA^*}=2tG\gamma A^*$$
+Virtual work, $\tfrac12M_{11}\Delta\phi=\big(\tfrac12\oint q\gamma\,ds\big)\Delta x_1$, gives
+$$\frac{d\phi}{dx_1}=\frac{M_{11}}{4A^{*2}G}\oint\frac{ds}{t}=\frac{M_{11}}{GJ},\qquad J=\frac{4A^{*2}}{\oint ds/t}\ \xrightarrow{\ t\ \text{const}\ }\ \frac{4A^{*2}t}{s}$$
+$$\gamma=R_c\frac{d\phi}{dx_1},\qquad R_c=\frac{2A^*}{s}$$
+
+#### Torsion — balanced composite tube
+Shear flow is the wall's shear resultant, $q=N_s$. Balanced ⇒ $\alpha_{16}=\alpha_{26}=0$:
+$$\begin{Bmatrix}e_1\\e_t\\e_s\end{Bmatrix}=\begin{bmatrix}\alpha_{11}&\alpha_{12}&0\\\alpha_{12}&\alpha_{22}&0\\0&0&\alpha_{66}\end{bmatrix}\begin{Bmatrix}N_1=0\\N_t=0\\N_s\end{Bmatrix}$$
+so $e_s=\gamma=\alpha_{66}N_s$, $\ q=N_s=\dfrac{1}{\alpha_{66}}R_c\dfrac{d\phi}{dx_1}$, and with $M_{11}=2N_sA^*$:
+$$\boxed{\frac{d\phi}{dx_1}=\frac{t\,\alpha_{66}}{J}M_{11}}\qquad\Longleftrightarrow\qquad \boxed{G_{\text{eff}}\approx\frac{1}{t\,\alpha_{66}}}$$
+i.e. use the isotropic formula with the wall laminate's effective shear modulus $1/(t\alpha_{66})$. Pure torque gives **no** axial or hoop strain.
+
+#### Unbalanced tube $[+\theta_1/-\theta_2]_T$, $\theta_1\ne\theta_2$ — extension–twist coupling
+Beam assumption: wall curvatures $k=0$, so $\{N\}=[A]\{e\}$ and $\{e\}=[\alpha]\{N\}$ with $\alpha_{16},\alpha_{26}\ne0$.
+
+Circular tube under axial load $P$ and torque $T$: $P=\int_0^{2\pi}N_1r_c\,d\theta=2\pi r_cN_1$, $\ T=\oint N_s r_c\,ds=2\pi r_c^2N_s$:
+$$\begin{Bmatrix}e_1\\e_t\\r_c\,\dfrac{d\phi}{dx_1}\end{Bmatrix}=\begin{bmatrix}\alpha_{11}&\alpha_{12}&\alpha_{16}\\\alpha_{12}&\alpha_{22}&\alpha_{26}\\\alpha_{16}&\alpha_{26}&\alpha_{66}\end{bmatrix}\begin{Bmatrix}P/(2\pi r_c)\\0\\T/(2\pi r_c^2)\end{Bmatrix}$$
+$$e_1=\frac{du}{dx}=\alpha_{11}\frac{P}{2\pi r_c}+\alpha_{16}\frac{T}{2\pi r_c^2},\qquad r_c\frac{d\phi}{dx_1}=\alpha_{16}\frac{P}{2\pi r_c}+\alpha_{66}\frac{T}{2\pi r_c^2}$$
+- **Pure torsion** ($N_1=N_t=0$): $e_1=\alpha_{16}N_s$ (axial strain), $e_t=\alpha_{26}N_s$ (hoop strain), $e_s=\alpha_{66}N_s$. **Twisting makes it stretch.**
+- **Pure tension**: $\alpha_{16}$ makes it **twist**. This is the extension–twist idea behind the Nixon tilt-rotor blade paper in the readings.
+
+General (non-circular) section: $P=sN_1$, $M_{11}=2A^*N_s$:
+$$\frac{du_1}{dx_1}=\alpha_{11}\frac Ps+\alpha_{16}\frac{M_{11}}{2A^*},\quad \frac{du_\theta}{r\,d\theta}=\alpha_{12}\frac Ps+\alpha_{26}\frac{M_{11}}{2A^*},\quad R_0\frac{d\phi}{dx_1}=\alpha_{16}\frac Ps+\alpha_{66}\frac{M_{11}}{2A^*}$$
+
+#### Bending of an unbalanced tube
+Let $e_1\neq0$, $e_s\ne0$, $e_t=0$, with $e_1=e_1^0+x_3k_1$ and $e_s=R_0\,d\phi/dx_1$; ply stress $\{\sigma\}_k=[\bar Q]_k\{e_1,0,e_s\}^T$:
+$$M_1=\int_0^{2\pi}\!\sum_k\!\int\Big[\bar Q^k_{11}(e_1^0+r\sin\theta\,k_1)+\bar Q^k_{16}R_0\frac{d\phi}{dx_1}\Big]r^2\sin\theta\,dr\,d\theta=D_1k_1+0\cdot e_s$$
+The $\bar Q_{16}$ (twist) term integrates $\sin\theta$ around the full circle and vanishes, so a circular unbalanced tube's **bending is not coupled to twist**; only axial load ↔ torque couple.
+
+#### Coupon test results shown (end of deck)
+Load–elongation curves: $[0/90/90/0]$ and $[0/0/90/90]$ are linear to ~16–18 kN, then fail suddenly (brittle, fiber-dominated). $[+30/-30/-30/+30]$ is nonlinear and fails at ~8 kN. "Sample 4 $[?\,?\,?\,?]$" reaches only ~2.3 kN but plateaus out to ~8 mm. *(My inference, not on the slide: that low-strength, highly ductile, matrix/shear-dominated response is the signature of a $\pm45$ layup. Expect a "which layup is this?" question.)*
+
+**Likely exam asks from this deck:** $D_1$ of a layered tube; why $B_1=0$; $T=2qA^*$ and $J=4A^{*2}t/s$; the effective $G=1/(t\alpha_{66})$ for a balanced tube; which $\alpha$ terms create extension–twist in an unbalanced tube, and the axial strain under pure torque ($e_1=\alpha_{16}N_s$).
+
 ---
 
 ## 8. Failure of Composites (Week 6-1)
@@ -534,7 +594,7 @@ $$K_T^\infty=1+\left[\frac{2}{A_{22}}\left(\sqrt{A_{11}A_{22}}-A_{12}+\frac{A_{1
 $$\sigma_y(x,0)\big|_{x=R+d_0}=\sigma_0$$
 $$\boxed{\frac{\sigma_N^\infty}{\sigma_0}=\frac{2}{2+\xi_1^2+3\xi_1^4-(K_T^\infty-3)(5\xi_1^6-7\xi_1^8)},\quad \xi_1=\frac{R}{R+d_0}}$$
 **Average-stress criterion:** failure when the **average** stress over distance $a_0$ equals $\sigma_0$:
-$$\sigma_0=\frac1{a_0}\int_R^{R+a_0}\sigma_y(x,0)\,dx\;\Rightarrow\;\frac{\sigma_N^\infty}{\sigma_0}=\frac{2(1-\xi_2)}{2+\xi_2^2-\xi_2^4+(K_T^\infty-3)(\xi_2^6-\xi_2^8)},\quad\xi_2=\frac R{R+a_0}$$
+$$\sigma_0=\frac1{a_0}\int_R^{R+a_0}\sigma_y(x,0)\,dx\;\Rightarrow\;\frac{\sigma_N^\infty}{\sigma_0}=\frac{2(1-\xi_2)}{2-\xi_2^2-\xi_2^4+(K_T^\infty-3)(\xi_2^6-\xi_2^8)},\quad\xi_2=\frac R{R+a_0}$$
 **Limits (sanity checks):** $R\to\infty$: $\xi\to1$, $\sigma_N/\sigma_0\to1/K_T^\infty$ (=1/3 quasi-iso). $R\to0$: $\xi\to0$, $\sigma_N/\sigma_0\to1$. For $K_T=3$: point-stress $=\dfrac{2}{2+\xi_1^2+3\xi_1^4}$, average-stress $=\dfrac{2(1-\xi_2)}{2-\xi_2^2-\xi_2^4}$.
 
 **Calibration examples (Fig 7-8):** graphite/epoxy $[0_2/\pm45]_{2s}$: $\sigma_0=802$ MPa, $W=127$ mm, $K_T^\infty=3.49$, $d_0=2.18$ mm, $a_0=6.00$ mm. Boron/aluminum $[\pm45/0_2]_s$: $\sigma_0=844.6$ MPa, $W=25.4$ mm, $K_T^\infty=3.13$, $d_0=0.64$ mm, $a_0=2.20$ mm. $d_0$ and $a_0$ are **fitted characteristic lengths** (material/layup-dependent).
